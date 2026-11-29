@@ -7,7 +7,7 @@ Loading a barbell at the gym requires quick mental math—subtracting the bar we
 ## How It Works
 The user enters a target lift weight and barbell weight (or uses the saved default from `config.txt`) and selects either `lbs` or `kg`. The Swing GUI validates the input and passes it to `PlateCalculator`, which subtracts the bar weight, divides the remainder by two, and runs a greedy algorithm from heaviest to lightest standard plates to display the exact breakdown per side.
 
-https://youtu.be/Hm0ltA0mmx8 (YOUTUBE LINK)
+https://youtu.be/J8khX8Tooi8 (YOUTUBE LINK)
 
 ![System Diagram](docs/SystemDiagram.jpg)
 
