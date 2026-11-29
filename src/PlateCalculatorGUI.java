@@ -1,14 +1,17 @@
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
-import java.io.*;
-import java.util.Map;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.PrintWriter;
 import java.util.Scanner;
 
 public class PlateCalculatorGUI extends JFrame {
-    private static final String CONFIG_FILE = "config.txt";
+    private String configFileName = "config.txt";
 
-    private JComboBox<String> unitDropdown;
+    private JComboBox<String> unitSelector;
     private JLabel targetWeightLabel;
     private JLabel barWeightLabel;
     private JTextField targetWeightField;
@@ -25,16 +28,15 @@ public class PlateCalculatorGUI extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
-        // Main container with padding
         JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
         mainPanel.setBorder(new EmptyBorder(15, 15, 15, 15));
 
-        // Input panel (4 rows now to fit Unit selector)
         JPanel inputPanel = new JPanel(new GridLayout(4, 2, 10, 10));
 
         inputPanel.add(new JLabel("Unit:"));
-        unitDropdown = new JComboBox<>(new String[]{"lbs", "kg"});
-        inputPanel.add(unitDropdown);
+        String[] units = {"lbs", "kg"};
+        unitSelector = new JComboBox<String>(units);
+        inputPanel.add(unitSelector);
 
         targetWeightLabel = new JLabel("Target Weight (lbs):");
         inputPanel.add(targetWeightLabel);
@@ -50,16 +52,25 @@ public class PlateCalculatorGUI extends JFrame {
         calculateButton = new JButton("Calculate");
         inputPanel.add(calculateButton);
 
-        // Output area
         resultArea = new JTextArea();
         resultArea.setEditable(false);
         resultArea.setFont(new Font("Monospaced", Font.PLAIN, 14));
         resultArea.setText("Enter your weights and click Calculate.");
         JScrollPane scrollPane = new JScrollPane(resultArea);
 
-        // Listeners
-        unitDropdown.addActionListener(e -> handleUnitChange());
-        calculateButton.addActionListener(e -> handleCalculate());
+        // Listener for switching between lbs and kg
+        unitSelector.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                handleUnitChange();
+            }
+        });
+
+        // Listener for the Calculate button
+        calculateButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                handleCalculate();
+            }
+        });
 
         mainPanel.add(inputPanel, BorderLayout.NORTH);
         mainPanel.add(scrollPane, BorderLayout.CENTER);
@@ -68,36 +79,37 @@ public class PlateCalculatorGUI extends JFrame {
     }
 
     private void handleUnitChange() {
-        boolean isMetric = isMetricSelected();
-        String unit = isMetric ? "kg" : "lbs";
+        String selected = (String) unitSelector.getSelectedItem();
+        boolean isKg = selected.equals("kg");
 
-        targetWeightLabel.setText("Target Weight (" + unit + "):");
-        barWeightLabel.setText("Bar Weight (" + unit + "):");
+        if (isKg) {
+            targetWeightLabel.setText("Target Weight (kg):");
+            barWeightLabel.setText("Bar Weight (kg):");
+        } else {
+            targetWeightLabel.setText("Target Weight (lbs):");
+            barWeightLabel.setText("Bar Weight (lbs):");
+        }
 
-        // Automatically swap standard bar weight if currently at the other unit's default
         String currentBar = barWeightField.getText().trim();
-        if (isMetric && currentBar.equals("45")) {
+        if (isKg && currentBar.equals("45")) {
             barWeightField.setText("20");
-        } else if (!isMetric && currentBar.equals("20")) {
+        } else if (!isKg && currentBar.equals("20")) {
             barWeightField.setText("45");
         }
-    }
-
-    private boolean isMetricSelected() {
-        return "kg".equals(unitDropdown.getSelectedItem());
     }
 
     private void handleCalculate() {
         String targetText = targetWeightField.getText().trim();
         String barText = barWeightField.getText().trim();
 
-        if (targetText.isEmpty() || barText.isEmpty()) {
+        if (targetText.equals("") || barText.equals("")) {
             showError("Please enter both a target weight and a bar weight.");
             return;
         }
 
-        double targetWeight;
-        double barWeight;
+        double targetWeight = 0;
+        double barWeight = 0;
+
         try {
             targetWeight = Double.parseDouble(targetText);
             barWeight = Double.parseDouble(barText);
@@ -116,13 +128,15 @@ public class PlateCalculatorGUI extends JFrame {
             return;
         }
 
-        boolean isMetric = isMetricSelected();
-        if (!isMetric) {
+        String selected = (String) unitSelector.getSelectedItem();
+        boolean isKg = selected.equals("kg");
+
+        if (!isKg) {
             saveDefaultBarWeight(barWeight);
         }
 
-        Map<Double, Integer> plates = calculator.calculatePlates(targetWeight, barWeight, isMetric);
-        resultArea.setText(calculator.formatResult(plates, isMetric));
+        String output = calculator.calculatePlates(targetWeight, barWeight, isKg);
+        resultArea.setText(output);
     }
 
     private void showError(String message) {
@@ -130,31 +144,38 @@ public class PlateCalculatorGUI extends JFrame {
     }
 
     private String loadDefaultBarWeight() {
-        File file = new File(CONFIG_FILE);
+        File file = new File(configFileName);
         if (!file.exists()) {
             return "45";
         }
-        try (Scanner scanner = new Scanner(file)) {
+
+        try {
+            Scanner scanner = new Scanner(file);
             if (scanner.hasNextLine()) {
                 String saved = scanner.nextLine().trim();
                 Double.parseDouble(saved);
+                scanner.close();
                 return saved;
             }
+            scanner.close();
         } catch (Exception e) {
-            // Fall back to default
+            return "45";
         }
+
         return "45";
     }
 
     private void saveDefaultBarWeight(double barWeight) {
-        try (PrintWriter writer = new PrintWriter(new FileWriter(CONFIG_FILE))) {
+        try {
+            PrintWriter writer = new PrintWriter(new FileWriter(configFileName));
             if (barWeight % 1 == 0) {
                 writer.println((int) barWeight);
             } else {
                 writer.println(barWeight);
             }
-        } catch (IOException e) {
-            // Non-fatal
+            writer.close();
+        } catch (Exception e) {
+            // Do nothing if file cannot be saved
         }
     }
 }
