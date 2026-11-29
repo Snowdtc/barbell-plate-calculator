@@ -1,21 +1,29 @@
 # Barbell Plate Calculator
+A lightweight Java desktop application that calculates the exact weight plates needed per side of a barbell for any target lift weight.
 
-## Project Goal
-To build a simple Java desktop application that automatically calculates the exact combination of standard weight plates needed for each side of a barbell to reach a user's target lift weight, eliminating the need for manual gym math.
+## The Problem
+Loading a barbell at the gym requires quick mental math—subtracting the bar weight, dividing by two, and figuring out which combination of plates to grab. This project eliminates manual gym math with a fast, offline desktop calculator that supports both pounds and kilograms.
 
-## MVP Scope (Do Quadrant)
-*   **Inputs:** Target weight and bar weight via a simple Swing GUI.
-*   **Calculation Logic:** Algorithm to subtract the bar weight, divide by two, and greedily match remaining weight with standard plates (45, 35, 25, 10, 5, 2.5 lbs).
-*   **Outputs:** Clear display of the required plates per side.
-*   **Validation:** Error handling for invalid inputs (e.g., negative numbers, target weight less than bar weight).
+## How It Works
+The user enters a target lift weight and barbell weight (or uses the saved default from `config.txt`) and selects either `lbs` or `kg`. The Swing GUI validates the input and passes it to `PlateCalculator`, which subtracts the bar weight, divides the remainder by two, and runs a greedy algorithm from heaviest to lightest standard plates to display the exact breakdown per side.
 
-## Future Plans (Schedule Quadrant)
-*   Custom plate inventory selection (e.g., toggling off 35 lb plates if the gym doesn't have them).
-*   Kilogram to pound conversion toggle.
-*   Visual graphical representation of the plates on the barbell.
+https://youtu.be/Hm0ltA0mmx8 (YOUTUBE LINK)
+
+![System Diagram](docs/SystemDiagram.jpg)
 
 ## Tech Stack
-*   **Language:** Java
-*   **Libraries:** `javax.swing.*`, `java.awt.*`, `java.util.*`
-*   **Environment:** Visual Studio Code
-*   **Data Storage:** Local `.txt` configuration file to save the default barbell weight.
+* **Language:** Java (JDK 8+)
+* **GUI & Libraries:** `javax.swing.*`, `java.awt.*`, `java.util.*`
+* **IDE:** Visual Studio Code
+* **Data Storage:** Local plain-text file (`config.txt`) for persisting default bar weight
+
+## Setup & Usage
+
+### Prerequisites
+* Java Development Kit (JDK 8 or higher) installed and available in your PATH.
+
+### Run Locally
+1. Clone the repository:
+   ```bash
+   git clone [https://github.com/Snowdtc/barbell-plate-calculator.git](https://github.com/Snowdtc/barbell-plate-calculator.git)
+   cd barbell-plate-calculator
